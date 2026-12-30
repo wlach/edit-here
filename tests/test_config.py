@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from edit_here.config import config_path, editor_adapter, load_config
+from edit_here.emacs import EmacsAdapter
 
 
 class Configuration(unittest.TestCase):
@@ -28,6 +29,7 @@ method = "sshfs"
 """)
             config = load_config(path)
             adapter = editor_adapter(config)
+            assert isinstance(adapter, EmacsAdapter)
             self.assertEqual(
                 (adapter.client, adapter.method), ("doom-emacsclient", "sshfs")
             )

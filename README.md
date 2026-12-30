@@ -14,7 +14,8 @@ Requirements:
 
 * [uv]
 * [tailscale] + an SSH connection to the machine running the agent (for remote use cases)
-* Emacs on the editor machine. Other editors are not yet supported.
+* Emacs or VS Code on the editor machine. Remote VS Code access requires its
+  Remote - SSH extension and a configured SSH host.
 
 [uv]: https://docs.astral.sh/uv
 [tailscale]: https://tailscale.com
@@ -74,6 +75,7 @@ edit-here status
 
 Directories open their README when present. Local connections open files directly;
 remote connections use Emacs TRAMP over SSH.
+VS Code uses its Remote - SSH connection instead.
 
 ## Configuration
 
@@ -91,6 +93,20 @@ method = "sshfs"
 
 The default method is `ssh`. Using `sshfs` requires SSHFS installed on the editor
 machine.
+
+For VS Code, select the adapter in the same configuration file:
+
+```toml
+[editor]
+adapter = "vscode"
+
+[vscode]
+client = "code"  # optional; e.g. code-insiders
+```
+
+Alternatively, use `edit-here connect ... --adapter vscode`. Ensure the `code`
+command is on PATH (on macOS, run **Shell Command: Install 'code' command in PATH**
+in VS Code).
 
 ## Development
 

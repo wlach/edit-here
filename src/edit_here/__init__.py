@@ -23,7 +23,7 @@ from uuid import uuid4
 import aiohttp
 from aiohttp import web
 
-from .config import editor_adapter, load_config
+from .config import EditorAdapter, editor_adapter, load_config
 from .emacs import EmacsAdapter
 
 DEFAULT_PORT = 54329
@@ -432,11 +432,11 @@ def resolve_location(location: str) -> tuple[str, int | None]:
             if (path / name).is_file():
                 path /= name
                 break
-    return str(path), line
+    return str(path) + ("/" if path.is_dir() and str(path) != "/" else ""), line
 
 
 def open_editor(
-    event: dict[str, object], ssh_host: str | None, adapter: EmacsAdapter
+    event: dict[str, object], ssh_host: str | None, adapter: EditorAdapter
 ) -> None:
     path, line = validate_location(event.get("path"), event.get("line"))
     adapter.open(ssh_host, path, line or 1)
@@ -505,7 +505,7 @@ async def handle_navigation(
     url: str,
     event: dict[str, object],
     destination: str | None,
-    adapter: EmacsAdapter,
+    adapter: EditorAdapter,
 ) -> None:
     expiry = event.get("expires_at")
     if isinstance(expiry, (int, float)) and expiry <= time.time():
@@ -539,7 +539,7 @@ async def consume_connection(
     session: aiohttp.ClientSession,
     url: str,
     ssh_host: str | None,
-    adapter: EmacsAdapter,
+    adapter: EditorAdapter,
     state_dir: Path,
 ) -> None:
     timeout = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=20)
@@ -566,7 +566,7 @@ async def consume_connection(
 async def connect(
     url: str,
     ssh_host: str | None,
-    adapter: EmacsAdapter | None = None,
+    adapter: EditorAdapter | None = None,
     state_dir: Path | None = None,
 ) -> None:
     adapter = adapter if adapter is not None else EmacsAdapter()
@@ -634,7 +634,7 @@ def main() -> None:
         "--ssh-host", help="SSH hostname or alias for remote file access"
     )
     client.add_argument(
-        "--adapter", choices=("emacs",), help="editor adapter (default: emacs)"
+        "--adapter", choices=("emacs", "vscode"), help="editor adapter (default: emacs)"
     )
     opening = sub.add_parser(
         "open", help="open an existing path, optionally with :LINE"

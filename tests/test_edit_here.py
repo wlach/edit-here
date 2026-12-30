@@ -47,6 +47,10 @@ from edit_here.emacs import EmacsAdapter
 
 
 class Locations(unittest.TestCase):
+    def test_directory_without_readme_keeps_trailing_slash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(resolve_location(directory), (directory + "/", None))
+
     def test_readme_and_distinct_worktrees(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
